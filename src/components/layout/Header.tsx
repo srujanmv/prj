@@ -85,14 +85,18 @@ export const Header: React.FC<HeaderProps> = ({
               </div>
 
               <div className="py-2 space-y-2 max-h-72 overflow-y-auto">
-                {alerts.slice(0, 4).map((alt) => (
+                {([...alerts].sort((a, b) => Number(a.read) - Number(b.read)).slice(0, 4)).map((alt) => (
                   <div
                     key={alt.id}
                     onClick={() => {
                       setShowNotifications(false);
                       onNavigate('/alerts');
                     }}
-                    className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#161B2C] hover:bg-slate-100 dark:hover:bg-slate-800/80 border border-slate-200 dark:border-[#232A3D] cursor-pointer transition-colors"
+                    className={`p-2.5 rounded-xl hover:bg-slate-100 dark:hover:bg-slate-800/80 border cursor-pointer transition-colors ${
+                      alt.read
+                        ? 'bg-slate-50 dark:bg-[#161B2C] border-slate-200 dark:border-[#232A3D]'
+                        : 'bg-rose-50/80 dark:bg-rose-500/10 border-rose-200 dark:border-rose-500/30'
+                    }`}
                   >
                     <div className="flex items-center justify-between gap-2">
                       <span className="text-xs font-bold text-slate-900 dark:text-slate-200 truncate">{alt.title}</span>
@@ -101,6 +105,9 @@ export const Header: React.FC<HeaderProps> = ({
                     <p className="text-[11px] text-slate-600 dark:text-slate-400 line-clamp-2 mt-1">{alt.message}</p>
                   </div>
                 ))}
+                {alerts.length === 0 && (
+                  <p className="text-xs text-slate-500 dark:text-slate-400 text-center py-6">No alerts yet.</p>
+                )}
               </div>
 
               <div className="pt-2 border-t border-slate-200 dark:border-[#232A3D] text-center">

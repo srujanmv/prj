@@ -17,9 +17,10 @@ import { NotificationsPage } from './components/pages/NotificationsPage';
 import { ProfilePage } from './components/pages/ProfilePage';
 import { SettingsPage } from './components/pages/SettingsPage';
 
-import { INITIAL_EVENTS, INITIAL_COMPANIES, INITIAL_ALERTS } from './data/mockData';
-import { GlobalEvent, CompanyRisk, AlertItem } from './types';
+import { INITIAL_EVENTS, INITIAL_COMPANIES } from './data/mockData';
+import { GlobalEvent, CompanyRisk } from './types';
 import { useLiveHeadlines, NEWS_POLL_INTERVAL_MS } from './lib/newsService';
+import { useAlerts } from './lib/useAlerts';
 
 export function App() {
   const [isAuthenticated, setIsAuthenticated] = useState(false);
@@ -27,7 +28,6 @@ export function App() {
   const [currentPath, setCurrentPath] = useState<string>('/dashboard');
   const [events, setEvents] = useState<GlobalEvent[]>(INITIAL_EVENTS);
   const [companies, setCompanies] = useState<CompanyRisk[]>(INITIAL_COMPANIES);
-  const [alerts, setAlerts] = useState<AlertItem[]>(INITIAL_ALERTS);
 
   const { liveEvents, feed: newsFeed } = useLiveHeadlines('all', NEWS_POLL_INTERVAL_MS, 25);
 
@@ -42,6 +42,17 @@ export function App() {
   // App-wide risk tolerance & theme settings
   const [userRiskTolerance, setUserRiskTolerance] = useState<number>(55);
   const [theme, setTheme] = useState<'light' | 'dark'>('light');
+  const {
+    alerts,
+    unreadCount: unreadAlertsCount,
+    lastChecked: alertsLastChecked,
+    checking: alertsChecking,
+    markRead,
+    toggleRead,
+    markAllRead,
+    deleteAlert,
+    refresh: refreshAlerts
+  } = useAlerts(userRiskTolerance);
 
   // Sync theme class on <html> root element
   useEffect(() => {
@@ -87,9 +98,6 @@ export function App() {
   if (!isAuthenticated) {
     return <LoginPage onLogin={handleLogin} />;
   }
-
-  // Unread alerts count
-  const unreadAlertsCount = alerts.filter((a) => !a.read).length;
 
   return (
     <div className="min-h-screen bg-slate-50 dark:bg-[#0A0E17] text-slate-900 dark:text-slate-100 flex font-sans antialiased selection:bg-blue-600 selection:text-white transition-colors duration-200">
@@ -174,6 +182,13 @@ export function App() {
             <AlertsPage
               onNavigate={navigate}
               userRiskTolerance={userRiskTolerance}
+              alerts={alerts}
+              lastChecked={alertsLastChecked}
+              checking={alertsChecking}
+              onToggleRead={toggleRead}
+              onMarkAllRead={markAllRead}
+              onDelete={deleteAlert}
+              onRefresh={refreshAlerts}
             />
           )}
 
@@ -191,7 +206,7 @@ export function App() {
           )}
 
           {baseRoute === '/notifications' && (
-            <NotificationsPage onNavigate={navigate} />
+            <NotificationsPage onNavigate={navigate} alerts={alerts} onMarkRead={markRead} />
           )}
 
           {baseRoute === '/profile' && (

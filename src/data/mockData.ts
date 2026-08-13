@@ -564,7 +564,8 @@ export const INITIAL_ALERTS: AlertItem[] = [
     createdAt: '15m ago',
     category: 'Geopolitical',
     targetType: 'event',
-    targetId: 'evt-101'
+    targetId: 'evt-101',
+    relatedEntitySymbol: 'TSM'
   },
   {
     id: 'alt-002',
@@ -575,7 +576,8 @@ export const INITIAL_ALERTS: AlertItem[] = [
     createdAt: '1h ago',
     category: 'Energy',
     targetType: 'event',
-    targetId: 'evt-102'
+    targetId: 'evt-102',
+    relatedEntitySymbol: 'XOM'
   },
   {
     id: 'alt-003',
@@ -586,7 +588,8 @@ export const INITIAL_ALERTS: AlertItem[] = [
     createdAt: '2h ago',
     category: 'Portfolio Risk',
     targetType: 'portfolio',
-    targetId: 'port-2'
+    targetId: 'port-2',
+    relatedEntitySymbol: 'TSM'
   },
   {
     id: 'alt-004',

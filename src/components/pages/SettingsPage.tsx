@@ -15,6 +15,7 @@ import {
   Sparkles,
   ShieldAlert
 } from 'lucide-react';
+import { getAlertPreferences, setAlertPreferences } from '../../lib/alertsService';
 
 interface SettingsPageProps {
   onNavigate: (path: string) => void;
@@ -35,6 +36,7 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
   const [animationsEnabled, setAnimationsEnabled] = useState(true);
   const [timezone, setTimezone] = useState('UTC-5 (EST)');
   const [pollingFrequency, setPollingFrequency] = useState('15 seconds');
+  const [alertPrefs, setAlertPrefs] = useState(() => getAlertPreferences());
 
   const getToleranceLabel = (val: number) => {
     if (val <= 40) return { label: 'Conservative', color: 'text-emerald-600 dark:text-emerald-400 bg-emerald-100 dark:bg-emerald-500/20' };
@@ -233,6 +235,65 @@ export const SettingsPage: React.FC<SettingsPageProps> = ({
                 className="rounded bg-slate-100 dark:bg-[#161B2C] border-slate-300 dark:border-[#232A3D] text-blue-600 focus:ring-0 w-4 h-4 cursor-pointer"
               />
             </div>
+          </div>
+        )}
+
+        {activeTab === 'notifications' && (
+          <div className="space-y-6 max-w-xl">
+            <div>
+              <h3 className="text-sm font-bold text-slate-900 dark:text-white uppercase tracking-wider flex items-center gap-2">
+                <Bell className="w-4 h-4 text-blue-600 dark:text-blue-400" />
+                Alert Thresholds & Delivery
+              </h3>
+              <p className="text-xs text-slate-500 dark:text-slate-400 mt-1">
+                These controls apply to the Alerts Center badge, header popover, and in-app notification hub. Capital-loss warnings still follow the risk tolerance slider.
+              </p>
+            </div>
+
+            {[
+              {
+                key: 'emailAlerts' as const,
+                title: 'Email digest for triggered watches',
+                detail: 'Send a summary when a price or risk watch fires (demo: stored locally).'
+              },
+              {
+                key: 'pushAlerts' as const,
+                title: 'In-app push on the live feed',
+                detail: 'Keep the sidebar badge and header bell updating as the live feed is checked.'
+              },
+              {
+                key: 'criticalOnlyAlerts' as const,
+                title: 'Critical-only badge',
+                detail: 'Sidebar and header unread counts only include Critical severity alerts.'
+              }
+            ].map((row) => (
+              <div
+                key={row.key}
+                className="flex items-center justify-between gap-4 py-3 border-b border-slate-200 dark:border-[#232A3D] last:border-0"
+              >
+                <div>
+                  <div className="text-xs font-bold text-slate-900 dark:text-slate-200">{row.title}</div>
+                  <div className="text-[11px] text-slate-500 dark:text-slate-400 mt-0.5">{row.detail}</div>
+                </div>
+                <input
+                  type="checkbox"
+                  checked={alertPrefs[row.key]}
+                  onChange={(e) => {
+                    const next = setAlertPreferences({ [row.key]: e.target.checked });
+                    setAlertPrefs(next);
+                  }}
+                  className="rounded bg-slate-100 dark:bg-[#161B2C] border-slate-300 dark:border-[#232A3D] text-blue-600 focus:ring-0 w-4 h-4 cursor-pointer"
+                />
+              </div>
+            ))}
+
+            <button
+              type="button"
+              onClick={() => onNavigate('/alerts')}
+              className="px-4 py-2 rounded-xl bg-gradient-to-r from-blue-600 to-purple-600 text-white text-xs font-bold"
+            >
+              Open Alerts Center
+            </button>
           </div>
         )}
 

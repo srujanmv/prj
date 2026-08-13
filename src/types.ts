@@ -221,6 +221,10 @@ export interface AlertItem {
   relatedEntitySymbol?: string;
   targetType?: 'event' | 'company' | 'sector' | 'portfolio';
   targetId?: string;
+  /** Custom price / risk watches: still waiting vs condition already met. */
+  status?: 'watching' | 'triggered';
+  currentValue?: number;
+  threshold?: number;
 }
 
 export interface ReportItem {
