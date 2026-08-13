@@ -137,15 +137,16 @@ export function useLiveQuote(symbol: string, pollIntervalMs: number = 15000) {
  * Custom React Hook to poll quotes for multiple symbols simultaneously
  */
 export function useLiveQuotes(symbols: string[], pollIntervalMs: number = 15000) {
-  const symbolsKey = symbols.sort().join(',');
+  const symbolsKey = [...symbols].sort().join(',');
   const [quotes, setQuotes] = useState<Record<string, StockQuote>>({});
   const [loading, setLoading] = useState<boolean>(true);
   const isMounted = useRef(true);
 
   const loadQuotes = useCallback(async () => {
-    if (symbols.length === 0) return;
+    if (!symbolsKey) return;
     try {
-      const data = await fetchMultipleStockQuotes(symbols);
+      const list = symbolsKey.split(',').filter(Boolean);
+      const data = await fetchMultipleStockQuotes(list);
       if (isMounted.current) {
         setQuotes(data);
         setLoading(false);

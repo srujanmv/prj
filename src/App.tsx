@@ -31,12 +31,22 @@ export function App() {
 
   const { liveEvents, feed: newsFeed } = useLiveHeadlines('all', NEWS_POLL_INTERVAL_MS, 25);
 
-  // Merge live API news with seeded events; live headlines appear first
+  // Merge live API news with seeded events; live headlines appear first.
+  // Skip setState when the live id set is unchanged to avoid render loops.
   useEffect(() => {
     if (liveEvents.length === 0) return;
     const liveIds = new Set(liveEvents.map((e) => e.id));
-    const staticEvents = INITIAL_EVENTS.filter((e) => !liveIds.has(e.id));
-    setEvents([...liveEvents, ...staticEvents]);
+    setEvents((prev) => {
+      const prevLiveIds = prev.filter((e) => e.isLive).map((e) => e.id);
+      if (
+        prevLiveIds.length === liveEvents.length &&
+        prevLiveIds.every((id, i) => id === liveEvents[i]?.id)
+      ) {
+        return prev;
+      }
+      const staticEvents = INITIAL_EVENTS.filter((e) => !liveIds.has(e.id));
+      return [...liveEvents, ...staticEvents];
+    });
   }, [liveEvents]);
 
   // App-wide risk tolerance & theme settings

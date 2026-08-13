@@ -1,4 +1,4 @@
-import { useState, useEffect, useCallback, useRef } from 'react';
+import { useState, useEffect, useCallback, useRef, useMemo } from 'react';
 import { NewsArticle, NewsFeedResponse, GlobalEvent } from '../types';
 import { extractAffectedTickers } from './affectedCompanyExtractor';
 
@@ -122,7 +122,12 @@ export function useLiveHeadlines(
     };
   }, [load, pollIntervalMs]);
 
-  const liveEvents: GlobalEvent[] = (feed?.articles || []).map(articleToGlobalEvent);
+  // Memoize so consumers can safely depend on liveEvents without infinite
+  // setState loops (a fresh .map() array every render would retrigger effects).
+  const liveEvents: GlobalEvent[] = useMemo(
+    () => (feed?.articles || []).map(articleToGlobalEvent),
+    [feed]
+  );
 
   return { feed, liveEvents, loading, error, refresh: load };
 }
@@ -158,13 +163,17 @@ export function useCompanyNews(symbol: string, pollIntervalMs: number = NEWS_POL
     };
   }, [load, pollIntervalMs]);
 
-  const recentNews = articles.map((a) => ({
-    title: a.title,
-    source: a.source,
-    time: a.timeAgo,
-    sentiment: a.sentiment,
-    url: a.url
-  }));
+  const recentNews = useMemo(
+    () =>
+      articles.map((a) => ({
+        title: a.title,
+        source: a.source,
+        time: a.timeAgo,
+        sentiment: a.sentiment,
+        url: a.url
+      })),
+    [articles]
+  );
 
   return { articles, recentNews, loading, lastUpdated, refresh: load };
 }
